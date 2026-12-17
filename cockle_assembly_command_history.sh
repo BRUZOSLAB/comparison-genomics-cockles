@@ -84,6 +84,7 @@ wget -c https://ftp.ncbi.nlm.nih.gov/genomes/all/GCA/964/341/395/GCA_964341395.1
 
 cd ~/cockle_qc/"raw downloads"/Cedule_V12
 grep -E 'GCA_947846245.1_V1.2_(genomic.fna.gz|assembly_report.txt|assembly_stats.txt)$' md5checksums.txt > checksums_to_check.txt
+test "$(wc -l < checksums_to_check.txt)" -eq 3
 md5sum -c checksums_to_check.txt > ~/cockle_qc/logs/Cedule_V12_MD5_check.txt
 gzip -t GCA_947846245.1_V1.2_genomic.fna.gz
 
@@ -91,6 +92,7 @@ echo "Cedule_V12 file checks passed."
 
 cd ~/cockle_qc/"raw downloads"/Cedule_Sanger
 grep -E 'GCA_963989375.1_xbCerEdul1.1_(genomic.fna.gz|assembly_report.txt|assembly_stats.txt)$' md5checksums.txt > checksums_to_check.txt
+test "$(wc -l < checksums_to_check.txt)" -eq 3
 md5sum -c checksums_to_check.txt > ~/cockle_qc/logs/Cedule_Sanger_MD5_check.txt
 gzip -t GCA_963989375.1_xbCerEdul1.1_genomic.fna.gz
 
@@ -98,6 +100,7 @@ echo "Cedule_Sanger file checks passed."
 
 cd ~/cockle_qc/"raw downloads"/Cglaucum_hap1
 grep -E 'GCA_964341395.1_xbCerGlau2.hap1.1_(genomic.fna.gz|assembly_report.txt|assembly_stats.txt)$' md5checksums.txt > checksums_to_check.txt
+test "$(wc -l < checksums_to_check.txt)" -eq 3
 md5sum -c checksums_to_check.txt > ~/cockle_qc/logs/Cglaucum_hap1_MD5_check.txt
 gzip -t GCA_964341395.1_xbCerGlau2.hap1.1_genomic.fna.gz
 
@@ -156,14 +159,30 @@ seqkit grep -f "prepared assemblies/Cglaucum_hap1_ids.txt" "raw downloads/Cglauc
 
 # Check the extracted sequence IDs
 
-seqkit seq -n "prepared assemblies/Cedule_V12_primary.fasta" > "prepared assemblies/Cedule_V12_extracted_ids.txt"
-diff -u "prepared assemblies/Cedule_V12_ids.txt" "prepared assemblies/Cedule_V12_extracted_ids.txt"
+seqkit seq -n -i "prepared assemblies/Cedule_V12_primary.fasta" > "prepared assemblies/Cedule_V12_extracted_ids.txt"
 
-seqkit seq -n "prepared assemblies/Cedule_Sanger_primary.fasta" > "prepared assemblies/Cedule_Sanger_extracted_ids.txt"
-diff -u "prepared assemblies/Cedule_Sanger_ids.txt" "prepared assemblies/Cedule_Sanger_extracted_ids.txt"
+LC_ALL=C sort "prepared assemblies/Cedule_V12_ids.txt" > "prepared assemblies/Cedule_V12_ids.txt.sorted"
+LC_ALL=C sort "prepared assemblies/Cedule_V12_extracted_ids.txt" > "prepared assemblies/Cedule_V12_extracted_ids.txt.sorted"
 
-seqkit seq -n "prepared assemblies/Cglaucum_hap1_primary.fasta" > "prepared assemblies/Cglaucum_hap1_extracted_ids.txt"
-diff -u "prepared assemblies/Cglaucum_hap1_ids.txt" "prepared assemblies/Cglaucum_hap1_extracted_ids.txt"
+diff -u "prepared assemblies/Cedule_V12_ids.txt.sorted" "prepared assemblies/Cedule_V12_extracted_ids.txt.sorted"
+
+
+
+seqkit seq -n -i "prepared assemblies/Cedule_Sanger_primary.fasta" > "prepared assemblies/Cedule_Sanger_extracted_ids.txt"
+
+LC_ALL=C sort "prepared assemblies/Cedule_Sanger_ids.txt" > "prepared assemblies/Cedule_Sanger_ids.txt.sorted"
+LC_ALL=C sort "prepared assemblies/Cedule_Sanger_extracted_ids.txt" > "prepared assemblies/Cedule_Sanger_extracted_ids.txt.sorted"
+
+diff -u "prepared assemblies/Cedule_Sanger_ids.txt.sorted" "prepared assemblies/Cedule_Sanger_extracted_ids.txt.sorted"
+
+
+
+seqkit seq -n -i "prepared assemblies/Cglaucum_hap1_primary.fasta" > "prepared assemblies/Cglaucum_hap1_extracted_ids.txt"
+
+LC_ALL=C sort "prepared assemblies/Cglaucum_hap1_ids.txt" > "prepared assemblies/Cglaucum_hap1_ids.txt.sorted"
+LC_ALL=C sort "prepared assemblies/Cglaucum_hap1_extracted_ids.txt" > "prepared assemblies/Cglaucum_hap1_extracted_ids.txt.sorted"
+
+diff -u "prepared assemblies/Cglaucum_hap1_ids.txt.sorted" "prepared assemblies/Cglaucum_hap1_extracted_ids.txt.sorted"
 
 
 # If diff gives no output, the ID lists match
@@ -209,8 +228,18 @@ quast.py --large --min-contig 1 --split-scaffolds \
 # 7. Check that the QUAST reports were created
 # --------------------------------------------------
 
-ls results/QUAST_*/report.html
-ls results/QUAST_*/report.tsv
-ls results/QUAST_*/quast.log
+# Cedule_V12
+test -s "results/QUAST_Cedule_V12/report.html"
+test -s "results/QUAST_Cedule_V12/report.tsv"
+test -s "results/QUAST_Cedule_V12/quast.log"
 
+# Cedule_Sanger
+test -s "results/QUAST_Cedule_Sanger/report.html"
+test -s "results/QUAST_Cedule_Sanger/report.tsv"
+test -s "results/QUAST_Cedule_Sanger/quast.log"
+
+# Cglaucum_hap1
+test -s "results/QUAST_Cglaucum_hap1/report.html"
+test -s "results/QUAST_Cedule_Sanger/report.tsv"
+test -s "results/QUAST_Cglaucum_hap1/quast.log"
 echo "The cockle genome quality-control workflow using seqkit and quast is complete."
