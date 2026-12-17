@@ -27,9 +27,7 @@ Three genome assemblies were selected for comparison:
 - Assess assembly continuity and sequence characteristics using QUAST.
 - Compare scaffold-level and contig-level assembly statistics across the three assemblies.
 
-## Software and Tools
-
-| Software / Tool |
+## Software
 
 | SeqKit | 2.14.0 | FASTA processing and assembly statistics |
 | QUAST  | 5.3.0  | Genome assembly quality assessment       |
